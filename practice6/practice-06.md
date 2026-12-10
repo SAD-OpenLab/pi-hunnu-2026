@@ -202,4 +202,4 @@
 - **需求 Issue 标题**：`实践课6：Pi Agent已有功能分析与需求设计 [7]`
 - **需求 Issue 链接**：https://github.com/SAD-OpenLab/pi-hunnu-2026/issues/1
 - **本 Markdown 文档链接**：https://github.com/SAD-OpenLab/pi-hunnu-2026/blob/main/practice6/practice-06.md
-- **组内贡献对应**：组员曹洁 → 现状实测与表格；组员谌思雨 → 需求描述与交互设计；组员梁誉允 → 初步实现思路与分工预案；组长解欣玥 → 汇总整合、验收条件与提交。
+- **组内贡献对应**：组员A曹洁 → 现状实测与表格；组员B谌思雨 → 需求描述与交互设计；组员C梁誉允 → 初步实现思路与分工预案；组长D解欣玥 → 汇总整合、验收条件与提交。
