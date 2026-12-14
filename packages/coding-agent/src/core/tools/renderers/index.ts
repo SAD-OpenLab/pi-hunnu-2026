@@ -35,6 +35,8 @@ export function createAllToolRenderers(): Record<ToolName, ToolRenderers> {
 		bash: createShellRenderers("$"),
 		powershell: createShellRenderers("PS>"),
 		edit: editRenderers,
+		// No custom renderer yet; the default shell draws edit-batch calls.
+		"edit-batch": {},
 		write: writeRenderers,
 		grep: grepRenderers,
 		find: findRenderers,

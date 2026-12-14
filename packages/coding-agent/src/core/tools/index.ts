@@ -17,6 +17,13 @@ export {
 	type EditToolInput,
 	type EditToolOptions,
 } from "./edit.ts";
+export {
+	createEditBatchTool,
+	createEditBatchToolDefinition,
+	type EditBatchFileResult,
+	type EditBatchToolDetails,
+	type EditBatchToolInput,
+} from "./edit-batch.ts";
 export { withFileMutationQueue } from "./file-mutation-queue.ts";
 export {
 	createFindTool,
@@ -83,6 +90,7 @@ import type { AgentTool } from "@earendil-works/pi-agent-core";
 import type { ToolDefinition } from "../extensions/types.ts";
 import { type BashToolOptions, createBashTool, createBashToolDefinition } from "./bash.ts";
 import { createEditTool, createEditToolDefinition, type EditToolOptions } from "./edit.ts";
+import { createEditBatchTool, createEditBatchToolDefinition } from "./edit-batch.ts";
 import { createFindTool, createFindToolDefinition, type FindToolOptions } from "./find.ts";
 import { createGrepTool, createGrepToolDefinition, type GrepToolOptions } from "./grep.ts";
 import { createLsTool, createLsToolDefinition, type LsToolOptions } from "./ls.ts";
@@ -92,12 +100,13 @@ import { createWriteTool, createWriteToolDefinition, type WriteToolOptions } fro
 
 export type Tool = AgentTool<any>;
 export type ToolDef = ToolDefinition<any, any>;
-export type ToolName = "read" | "bash" | "powershell" | "edit" | "write" | "grep" | "find" | "ls";
+export type ToolName = "read" | "bash" | "powershell" | "edit" | "edit-batch" | "write" | "grep" | "find" | "ls";
 export const allToolNames: Set<ToolName> = new Set([
 	"read",
 	"bash",
 	"powershell",
 	"edit",
+	"edit-batch",
 	"write",
 	"grep",
 	"find",
@@ -125,6 +134,8 @@ export function createToolDefinition(toolName: ToolName, cwd: string, options?: 
 			return createPowerShellToolDefinition(cwd, options?.powershell);
 		case "edit":
 			return createEditToolDefinition(cwd, options?.edit);
+		case "edit-batch":
+			return createEditBatchToolDefinition(cwd);
 		case "write":
 			return createWriteToolDefinition(cwd, options?.write);
 		case "grep":
@@ -148,6 +159,8 @@ export function createTool(toolName: ToolName, cwd: string, options?: ToolsOptio
 			return createPowerShellTool(cwd, options?.powershell);
 		case "edit":
 			return createEditTool(cwd, options?.edit);
+		case "edit-batch":
+			return createEditBatchTool(cwd);
 		case "write":
 			return createWriteTool(cwd, options?.write);
 		case "grep":
@@ -185,6 +198,7 @@ export function createAllToolDefinitions(cwd: string, options?: ToolsOptions): R
 		bash: createBashToolDefinition(cwd, options?.bash),
 		powershell: createPowerShellToolDefinition(cwd, options?.powershell),
 		edit: createEditToolDefinition(cwd, options?.edit),
+		"edit-batch": createEditBatchToolDefinition(cwd),
 		write: createWriteToolDefinition(cwd, options?.write),
 		grep: createGrepToolDefinition(cwd, options?.grep),
 		find: createFindToolDefinition(cwd, options?.find),
@@ -216,6 +230,7 @@ export function createAllTools(cwd: string, options?: ToolsOptions): Record<Tool
 		bash: createBashTool(cwd, options?.bash),
 		powershell: createPowerShellTool(cwd, options?.powershell),
 		edit: createEditTool(cwd, options?.edit),
+		"edit-batch": createEditBatchTool(cwd),
 		write: createWriteTool(cwd, options?.write),
 		grep: createGrepTool(cwd, options?.grep),
 		find: createFindTool(cwd, options?.find),
