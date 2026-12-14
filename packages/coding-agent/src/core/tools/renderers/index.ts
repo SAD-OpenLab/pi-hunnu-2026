@@ -15,17 +15,19 @@ import { grepRenderers } from "./grep.ts";
 import { lsRenderers } from "./ls.ts";
 import { readRenderers } from "./read.ts";
 import { writeRenderers } from "./write.ts";
+import { editBatchRenderers } from "./edit-batch.ts";
 
 export type { ToolRenderers };
 
 export {
-	createShellRenderers,
-	editRenderers,
-	findRenderers,
-	grepRenderers,
-	lsRenderers,
-	readRenderers,
-	writeRenderers,
+  createShellRenderers,
+  editRenderers,
+  editBatchRenderers,
+  findRenderers,
+  grepRenderers,
+  lsRenderers,
+  readRenderers,
+  writeRenderers,
 };
 
 /** Renderers for every built-in tool, keyed by tool name. */
@@ -35,8 +37,7 @@ export function createAllToolRenderers(): Record<ToolName, ToolRenderers> {
 		bash: createShellRenderers("$"),
 		powershell: createShellRenderers("PS>"),
 		edit: editRenderers,
-		// No custom renderer yet; the default shell draws edit-batch calls.
-		"edit-batch": {},
+		"edit-batch": editBatchRenderers,
 		write: writeRenderers,
 		grep: grepRenderers,
 		find: findRenderers,
@@ -51,15 +52,15 @@ export function createAllToolRenderers(): Record<ToolName, ToolRenderers> {
  * the tool implementations. Callers do it now, so a process that renders can import renderers alone.
  */
 export function withBuiltInRenderers<TDefinition extends ToolRenderers>(
-	toolName: string,
-	definition: TDefinition | undefined,
+  toolName: string,
+  definition: TDefinition | undefined,
 ): TDefinition | ToolRenderers | undefined {
-	const builtIn = createAllToolRenderers()[toolName as ToolName];
-	if (!definition) return builtIn;
-	if (!builtIn) return definition;
-	return {
-		...definition,
-		renderCall: definition.renderCall ?? builtIn.renderCall,
-		renderResult: definition.renderResult ?? builtIn.renderResult,
-	};
+  const builtIn = createAllToolRenderers()[toolName as ToolName];
+  if (!definition) return builtIn;
+  if (!builtIn) return definition;
+  return {
+    ...definition,
+    renderCall: definition.renderCall ?? builtIn.renderCall,
+    renderResult: definition.renderResult ?? builtIn.renderResult,
+  };
 }
