@@ -15,7 +15,7 @@ import { resolveToCwd } from "./path-utils.ts";
 import { type EditRenderState, editRenderers } from "./renderers/edit.ts";
 import { type TypeBoxAgentTool, wrapToolDefinition } from "./tool-definition-wrapper.ts";
 
-const replaceEditSchema = Type.Object(
+export const replaceEditSchema = Type.Object(
 	{
 		oldText: Type.String({
 			description:
