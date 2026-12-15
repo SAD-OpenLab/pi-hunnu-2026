@@ -125,6 +125,7 @@ import type { FullscreenExitOutput, TuiMode } from "../../core/settings-manager.
 import { BUILTIN_SLASH_COMMANDS } from "../../core/slash-commands.ts";
 import { getSourcePackageKey, type SourceInfo } from "../../core/source-info.ts";
 import { isInstallTelemetryEnabled } from "../../core/telemetry.ts";
+import { undoLastEditBatch } from "../../core/tools/edit-batch-undo.ts";
 import { withBuiltInRenderers } from "../../core/tools/renderers/index.ts";
 import type { TruncationResult } from "../../core/tools/truncate.ts";
 import { hasTrustRequiringProjectResources, ProjectTrustStore } from "../../core/trust-manager.ts";
@@ -3435,6 +3436,11 @@ export class InteractiveMode {
 				const customInstructions = text.startsWith("/compact ") ? text.slice(9).trim() : undefined;
 				this.editor.setText("");
 				await this.handleCompactCommand(customInstructions);
+				return;
+			}
+			if (text === "/undo-last") {
+				this.editor.setText("");
+				await this.handleUndoLastCommand();
 				return;
 			}
 			if (text === "/reload") {
@@ -6851,6 +6857,19 @@ export class InteractiveMode {
 			} else {
 				this.showStatus("Copied last agent message to clipboard");
 			}
+		} catch (error) {
+			this.showError(error instanceof Error ? error.message : String(error));
+		}
+	}
+
+	private async handleUndoLastCommand(): Promise<void> {
+		try {
+			const result = await undoLastEditBatch();
+			if (result.kind === "empty") {
+				this.showStatus("Nothing to undo");
+				return;
+			}
+			this.showStatus(`Undid ${result.filesRestored.length} file(s) from the last edit-batch`);
 		} catch (error) {
 			this.showError(error instanceof Error ? error.message : String(error));
 		}
