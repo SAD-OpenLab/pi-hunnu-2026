@@ -4,7 +4,6 @@ import { type Static, Type } from "typebox";
 import { splitBom } from "../../utils/text.ts";
 import type { ExtensionContext, ToolDefinition } from "../extensions/types.ts";
 import { replaceEditSchema } from "./edit.ts";
-import { editBatchUndoStack } from "./edit-batch-undo.ts";
 import {
 	applyEditsToNormalizedContent,
 	applyReplacementsToOriginal,
@@ -79,7 +78,6 @@ export function createEditBatchToolDefinition(
 			const baseCwd = ctx?.cwd || cwd;
 			const dryRun = input.dryRun === true;
 			const files: EditBatchFileResult[] = [];
-			const undoSnapshot = new Map<string, string>();
 
 			for (const file of input.files) {
 				// Check between files: one file's mutation always finishes before an abort is observed.
@@ -107,7 +105,6 @@ export function createEditBatchToolDefinition(
 										? newContent
 										: applyReplacementsToOriginal(content, replacements));
 								await fsWriteFile(absolutePath, finalContent, "utf-8");
-								undoSnapshot.set(absolutePath, rawContent);
 							}
 							return { path: file.path, status: dryRun ? "preview" : "written", diff, patch };
 						}),
@@ -120,9 +117,6 @@ export function createEditBatchToolDefinition(
 					});
 				}
 			}
-
-			// Only an applied batch creates an undo point; dry runs and failed files leave the stack alone.
-			if (undoSnapshot.size > 0) editBatchUndoStack.push({ files: undoSnapshot });
 
 			const applied = files.filter((file) => file.status === "written").length;
 			const lines = [

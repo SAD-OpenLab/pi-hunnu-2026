@@ -138,7 +138,7 @@ function fileStatusColor(
 
 function buildComponent(
   component: EditBatchCallRenderComponent,
-  _args: EditBatchArgs | undefined,
+  args: EditBatchArgs | undefined,
   theme: Theme,
   cwd: string,
   outputPad: number,
